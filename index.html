@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkinCraft Studio — Manual Portrait Retouching</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Studio Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-name">SkinCraft Studio</span>
+        <span class="brand-tag">Manual</span>
+      </div>
+
+      <div class="topbar-group">
+        <button id="btnOpen" class="btn btn-primary" title="Open Image (Cmd/Ctrl+O)">Open Photo</button>
+        <input id="fileInput" type="file" accept="image/*" hidden />
+        <button id="btnSample" class="btn" title="Load a synthetic skin-tone test card">Test Card</button>
+        <button id="btnUndo" class="btn btn-icon" title="Undo (Cmd/Ctrl+Z)" disabled>↶</button>
+        <button id="btnRedo" class="btn btn-icon" title="Redo (Cmd/Ctrl+Shift+Z)" disabled>↷</button>
+        <button id="btnResetAll" class="btn" title="Reset all sliders and masks">Reset All</button>
+      </div>
+
+      <div class="topbar-group view-modes" role="group" aria-label="View mode">
+        <button class="btn seg active" data-view="side" title="Side-by-side Before & After">Side by Side</button>
+        <button class="btn seg" data-view="split" title="Draggable Split Wipe">Split Wipe</button>
+        <button class="btn seg" data-view="after" title="Edited only">After</button>
+        <button class="btn seg" data-view="before" title="Original only">Before</button>
+      </div>
+
+      <div class="topbar-group">
+        <div class="quality-toggle" role="group" aria-label="Preview quality">
+          <button id="btnFast" class="btn seg active" data-quality="fast" title="Faster preview while adjusting sliders">Fast</button>
+          <button id="btnAccurate" class="btn seg" data-quality="accurate" title="Full-resolution preview">Accurate</button>
+        </div>
+        <button id="btnExportOpen" class="btn btn-accent" disabled title="Export full-resolution image (Cmd/Ctrl+S)">Export</button>
+      </div>
+    </header>
+
+    <!-- Main 3-column Workspace -->
+    <div class="workspace">
+      <!-- Left Inspector Panel -->
+      <aside class="panel panel-left">
+        <!-- Presets Section -->
+        <section class="section">
+          <div class="section-header">
+            <span class="section-title">Presets</span>
+            <div class="section-actions">
+              <button id="btnPresetSave" class="btn-mini" title="Save changes to current preset">Save</button>
+              <button id="btnPresetSaveAs" class="btn-mini" title="Save current settings as a new preset">Save As</button>
+              <button id="btnPresetDelete" class="btn-mini btn-mini-danger" title="Delete selected custom preset">Del</button>
+            </div>
+          </div>
+          <div class="preset-row">
+            <select id="presetSelect" class="select-input"></select>
+          </div>
+          <div class="preset-io">
+            <button id="btnPresetExport" class="link-btn">Export JSON</button>
+            <button id="btnPresetImport" class="link-btn">Import JSON</button>
+            <input id="presetFileInput" type="file" accept=".json,application/json" hidden />
+          </div>
+        </section>
+
+        <!-- Detail Smoothing Section -->
+        <section class="section">
+          <div class="section-header">
+            <span class="section-title">Detail Smoothing</span>
+            <button id="btnResetSmooth" class="link-btn">Reset</button>
+          </div>
+
+          <div class="slider-row" data-param="fine" data-default="0">
+            <div class="slider-label">
+              <label for="sl_fine" title="Double-click to reset">Fine</label>
+              <input id="num_fine" class="num-input" type="number" min="-20" max="20" step="1" value="0" />
+            </div>
+            <input id="sl_fine" class="range" type="range" min="-20" max="20" step="1" value="0" />
+          </div>
+
+          <div class="slider-row" data-param="medium" data-default="0">
+            <div class="slider-label">
+              <label for="sl_medium" title="Double-click to reset">Medium</label>
+              <input id="num_medium" class="num-input" type="number" min="-20" max="20" step="1" value="0" />
+            </div>
+            <input id="sl_medium" class="range" type="range" min="-20" max="20" step="1" value="0" />
+          </div>
+
+          <div class="slider-row" data-param="large" data-default="0">
+            <div class="slider-label">
+              <label for="sl_large" title="Double-click to reset">Large</label>
+              <input id="num_large" class="num-input" type="number" min="-20" max="20" step="1" value="0" />
+            </div>
+            <input id="sl_large" class="range" type="range" min="-20" max="20" step="1" value="0" />
+          </div>
+
+          <div class="slider-row" data-param="threshold" data-default="10">
+            <div class="slider-label">
+              <label for="sl_threshold" title="Edge protection threshold (double-click to reset)">Threshold</label>
+              <input id="num_threshold" class="num-input" type="number" min="0" max="100" step="1" value="10" />
+            </div>
+            <input id="sl_threshold" class="range" type="range" min="0" max="100" step="1" value="10" />
+          </div>
+
+          <div class="inline-field">
+            <label for="portraitSize">Scale Size</label>
+            <select id="portraitSize" class="select-input compact">
+              <option value="small">Small</option>
+              <option value="medium" selected>Medium</option>
+              <option value="large">Large</option>
+              <option value="xlarge">Extra Large</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+
+          <div id="customScaleRow" class="slider-row hidden" data-param="customScale" data-default="1.0">
+            <div class="slider-label">
+              <label for="sl_customScale">Custom Scale</label>
+              <input id="num_customScale" class="num-input" type="number" min="0.4" max="3.0" step="0.1" value="1.0" />
+            </div>
+            <input id="sl_customScale" class="range" type="range" min="0.4" max="3.0" step="0.1" value="1.0" />
+          </div>
+        </section>
+
+        <!-- Manual Skin Tones Mask Section -->
+        <section class="section">
+          <div class="section-header">
+            <span class="section-title">Skin Tones Mask</span>
+            <button id="toggleMaskEnabled" class="pill-toggle" aria-pressed="false">Off</button>
+          </div>
+
+          <div class="slider-row" data-param="maskFeather" data-default="4">
+            <div class="slider-label">
+              <label for="sl_maskFeather">Feathering</label>
+              <input id="num_maskFeather" class="num-input" type="number" min="0" max="40" step="1" value="4" />
+            </div>
+            <input id="sl_maskFeather" class="range" type="range" min="0" max="40" step="1" value="4" />
+          </div>
+
+          <div class="slider-row" data-param="maskOpacity" data-default="100">
+            <div class="slider-label">
+              <label for="sl_maskOpacity">Opacity %</label>
+              <input id="num_maskOpacity" class="num-input" type="number" min="0" max="100" step="1" value="100" />
+            </div>
+            <input id="sl_maskOpacity" class="range" type="range" min="0" max="100" step="1" value="100" />
+          </div>
+
+          <div class="slider-row" data-param="maskFuzziness" data-default="45">
+            <div class="slider-label">
+              <label for="sl_maskFuzziness">Fuzziness %</label>
+              <input id="num_maskFuzziness" class="num-input" type="number" min="0" max="100" step="1" value="45" />
+            </div>
+            <input id="sl_maskFuzziness" class="range" type="range" min="0" max="100" step="1" value="45" />
+          </div>
+
+          <!-- 2D Hue/Luminance Picker & Show Mask radios -->
+          <div class="mask-visual-grid">
+            <div class="swatch-wrap">
+              <canvas id="swatchCanvas" width="160" height="92" title="Click or drag to pick target skin tone"></canvas>
+              <div id="swatchDot" class="swatch-dot"></div>
+            </div>
+            <div class="show-mask-box">
+              <div class="sub-label">Show Mask</div>
+              <label class="radio-line"><input type="radio" name="maskShow" value="none" checked /> None</label>
+              <label class="radio-line"><input type="radio" name="maskShow" value="white" /> White</label>
+              <label class="radio-line"><input type="radio" name="maskShow" value="black" /> Black</label>
+            </div>
+          </div>
+
+          <div class="sample-strip-row">
+            <div id="selectedColorBar" class="selected-color-bar" title="Current target tone"></div>
+            <div class="eyedropper-group">
+              <button id="toolPickPrimary" class="btn-tool" title="Pick primary skin tone from photo">Drop</button>
+              <button id="toolPickAdd" class="btn-tool" title="Add another skin tone sample (+)">+</button>
+              <button id="toolPickExclude" class="btn-tool" title="Exclude a color from mask (−)">−</button>
+            </div>
+          </div>
+
+          <div id="sampleChipsRow" class="sample-chips hidden">
+            <div id="sampleChipsList" class="chips-list"></div>
+            <button id="btnClearSamples" class="link-btn">Clear</button>
+          </div>
+
+          <div class="slider-row" data-param="maskHue" data-default="22">
+            <div class="slider-label">
+              <label for="sl_maskHue">Hue (°)</label>
+              <input id="num_maskHue" class="num-input" type="number" min="0" max="360" step="1" value="22" />
+            </div>
+            <input id="sl_maskHue" class="range range-hue" type="range" min="0" max="360" step="1" value="22" />
+          </div>
+
+          <div class="slider-row" data-param="maskSat" data-default="45">
+            <div class="slider-label">
+              <label for="sl_maskSat">Saturation</label>
+              <input id="num_maskSat" class="num-input" type="number" min="0" max="100" step="1" value="45" />
+            </div>
+            <input id="sl_maskSat" class="range" type="range" min="0" max="100" step="1" value="45" />
+          </div>
+
+          <div class="slider-row" data-param="maskLum" data-default="62">
+            <div class="slider-label">
+              <label for="sl_maskLum">Luminance</label>
+              <input id="num_maskLum" class="num-input" type="number" min="0" max="100" step="1" value="62" />
+            </div>
+            <input id="sl_maskLum" class="range" type="range" min="0" max="100" step="1" value="62" />
+          </div>
+
+          <div class="slider-row" data-param="maskLatitude" data-default="48">
+            <div class="slider-label">
+              <label for="sl_maskLatitude">Latitude</label>
+              <input id="num_maskLatitude" class="num-input" type="number" min="0" max="100" step="1" value="48" />
+            </div>
+            <input id="sl_maskLatitude" class="range" type="range" min="0" max="100" step="1" value="48" />
+          </div>
+        </section>
+
+        <!-- Manual Brush Mask Section -->
+        <section class="section">
+          <div class="section-header">
+            <span class="section-title">Manual Brush Mask</span>
+            <span class="hint-chip">Paint / Erase</span>
+          </div>
+
+          <div class="brush-modes">
+            <button id="toolPan" class="btn-tool active" title="Pan / View (V or Space+drag)">View</button>
+            <button id="toolBrushAdd" class="btn-tool" title="Paint area INTO mask (B)">Paint +</button>
+            <button id="toolBrushErase" class="btn-tool" title="Erase area OUT of mask (E)">Erase −</button>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label">
+              <label for="sl_brushSize">Brush Size (px)</label>
+              <input id="num_brushSize" class="num-input" type="number" min="4" max="300" step="2" value="48" />
+            </div>
+            <input id="sl_brushSize" class="range" type="range" min="4" max="300" step="2" value="48" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label">
+              <label for="sl_brushHardness">Hardness %</label>
+              <input id="num_brushHardness" class="num-input" type="number" min="0" max="100" step="1" value="35" />
+            </div>
+            <input id="sl_brushHardness" class="range" type="range" min="0" max="100" step="1" value="35" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label">
+              <label for="sl_brushOpacity">Strength %</label>
+              <input id="num_brushOpacity" class="num-input" type="number" min="5" max="100" step="1" value="100" />
+            </div>
+            <input id="sl_brushOpacity" class="range" type="range" min="5" max="100" step="1" value="100" />
+          </div>
+
+          <div class="brush-actions">
+            <button id="btnBrushBlank" class="btn-mini" title="Clear mask to 0% so you can paint ONLY where you want">Start Blank</button>
+            <button id="btnBrushFill" class="btn-mini" title="Force 100% mask everywhere">Fill 100%</button>
+            <button id="btnBrushInvert" class="btn-mini" title="Invert manual brush mask">Invert</button>
+            <button id="btnBrushReset" class="btn-mini" title="Remove all brush overrides">Clear</button>
+          </div>
+        </section>
+
+        <!-- Enhancements Section -->
+        <section class="section">
+          <div class="section-header">
+            <span class="section-title">Enhancements</span>
+            <div class="section-actions">
+              <label class="inline-check" title="Apply enhancements only inside the active mask">
+                <input id="chkEnhUseMask" type="checkbox" checked /> Use Mask
+              </label>
+              <button id="toggleEnhEnabled" class="pill-toggle active" aria-pressed="true">On</button>
+            </div>
+          </div>
+
+          <div class="slider-row" data-param="sharpness" data-default="0">
+            <div class="slider-label">
+              <label for="sl_sharpness">Sharpness</label>
+              <input id="num_sharpness" class="num-input" type="number" min="-20" max="20" step="1" value="0" />
+            </div>
+            <input id="sl_sharpness" class="range" type="range" min="-20" max="20" step="1" value="0" />
+          </div>
+
+          <div class="slider-row" data-param="softness" data-default="0">
+            <div class="slider-label">
+              <label for="sl_softness">Softness</label>
+              <input id="num_softness" class="num-input" type="number" min="0" max="20" step="1" value="0" />
+            </div>
+            <input id="sl_softness" class="range" type="range" min="0" max="20" step="1" value="0" />
+          </div>
+
+          <div class="slider-row" data-param="warmth" data-default="0">
+            <div class="slider-label">
+              <label for="sl_warmth">Warmth</label>
+              <input id="num_warmth" class="num-input" type="number" min="-50" max="50" step="1" value="0" />
+            </div>
+            <input id="sl_warmth" class="range" type="range" min="-50" max="50" step="1" value="0" />
+          </div>
+
+          <div class="slider-row" data-param="tint" data-default="0">
+            <div class="slider-label">
+              <label for="sl_tint">Tint</label>
+              <input id="num_tint" class="num-input" type="number" min="-50" max="50" step="1" value="0" />
+            </div>
+            <input id="sl_tint" class="range" type="range" min="-50" max="50" step="1" value="0" />
+          </div>
+
+          <div class="slider-row" data-param="brightness" data-default="0">
+            <div class="slider-label">
+              <label for="sl_brightness">Brightness</label>
+              <input id="num_brightness" class="num-input" type="number" min="-50" max="50" step="1" value="0" />
+            </div>
+            <input id="sl_brightness" class="range" type="range" min="-50" max="50" step="1" value="0" />
+          </div>
+
+          <div class="slider-row" data-param="contrast" data-default="0">
+            <div class="slider-label">
+              <label for="sl_contrast">Contrast</label>
+              <input id="num_contrast" class="num-input" type="number" min="-50" max="50" step="1" value="0" />
+            </div>
+            <input id="sl_contrast" class="range" type="range" min="-50" max="50" step="1" value="0" />
+          </div>
+        </section>
+      </aside>
+
+      <!-- Center Viewport -->
+      <main class="viewport-col">
+        <div id="dropOverlay" class="empty-state">
+          <div class="empty-card">
+            <div class="empty-icon">◈</div>
+            <h2>Open a portrait to begin</h2>
+            <p>Drag &amp; drop a JPG, PNG, or WebP photo here.<br />Everything runs locally on your Mac mini M4 — no uploads, no internet.</p>
+            <div class="empty-actions">
+              <button id="btnEmptyOpen" class="btn btn-primary">Open Photo</button>
+              <button id="btnEmptySample" class="btn">Load Test Card</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="viewportArea" class="viewport-area hidden">
+          <!-- Side by side view -->
+          <div id="sideWrap" class="compare-side">
+            <div class="pane">
+              <span class="pane-badge">Before</span>
+              <canvas id="canvasBefore"></canvas>
+            </div>
+            <div class="pane-divider"></div>
+            <div class="pane">
+              <span class="pane-badge pane-badge-after">After</span>
+              <canvas id="canvasAfter"></canvas>
+            </div>
+          </div>
+
+          <!-- Single / Split Wipe view -->
+          <div id="singleWrap" class="compare-single hidden">
+            <canvas id="canvasSingle"></canvas>
+            <div id="splitLine" class="split-line hidden">
+              <div class="split-handle">‹›</div>
+            </div>
+            <span id="singleBadgeLeft" class="pane-badge hidden">Before</span>
+            <span id="singleBadgeRight" class="pane-badge pane-badge-after hidden">After</span>
+          </div>
+
+          <!-- Live Brush Ring / Eyedropper Readout -->
+          <div id="brushCursor" class="brush-cursor hidden"></div>
+          <div id="pickerBadge" class="picker-badge hidden">
+            <span id="pickerSwatch" class="picker-swatch"></span>
+            <span id="pickerText">H:0 S:0 L:0</span>
+          </div>
+          <div id="busyPill" class="busy-pill hidden">Processing…</div>
+        </div>
+
+        <!-- Bottom Zoom Bar -->
+        <footer class="zoom-bar">
+          <div class="zoom-controls">
+            <button id="btnZoomOut" class="btn-mini" title="Zoom out (−)">−</button>
+            <input id="zoomSlider" class="range zoom-range" type="range" min="10" max="400" step="5" value="100" />
+            <button id="btnZoomIn" class="btn-mini" title="Zoom in (+)">+</button>
+            <span id="zoomLabel" class="zoom-label">Fit</span>
+            <button id="btnZoomFit" class="btn-mini">Fit</button>
+            <button id="btnZoom100" class="btn-mini">100%</button>
+          </div>
+          <div class="status-text">
+            <span id="statusTool">Tool: View / Pan</span>
+            <span class="sep">•</span>
+            <span id="statusDim">No image</span>
+            <span class="sep">•</span>
+            <span id="statusTime">—</span>
+            <span class="sep">•</span>
+            <span id="statusEngine">Ready</span>
+          </div>
+        </footer>
+      </main>
+
+      <!-- Right Compact Utility Panel -->
+      <aside class="panel panel-right">
+        <section class="section">
+          <div class="section-header">
+            <span class="section-title">Navigator</span>
+          </div>
+          <div class="nav-box" id="navBox">
+            <canvas id="navCanvas" width="184" height="140"></canvas>
+            <div id="navRect" class="nav-rect hidden"></div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-header">
+            <span class="section-title">Mask Preview</span>
+          </div>
+          <div class="mask-box">
+            <canvas id="maskThumbCanvas" width="184" height="140"></canvas>
+          </div>
+          <p class="micro-note">White = smoothing applied<br />Black = original kept</p>
+        </section>
+
+        <section class="section">
+          <div class="section-header">
+            <span class="section-title">Shortcuts</span>
+          </div>
+          <ul class="shortcut-list">
+            <li><kbd>V</kbd> View / Pan tool</li>
+            <li><kbd>B</kbd> Paint + mask brush</li>
+            <li><kbd>E</kbd> Erase − mask brush</li>
+            <li><kbd>[</kbd> <kbd>]</kbd> Brush size</li>
+            <li><kbd>Space</kbd> Hold to pan</li>
+            <li><kbd>⌘/Ctrl+Z</kbd> Undo</li>
+            <li><kbd>⌘/Ctrl+S</kbd> Export</li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Export Modal -->
+  <div id="exportModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Export Full-Resolution Image</h3>
+        <button id="btnExportClose" class="btn-mini">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="inline-field">
+          <label for="expFormat">Format</label>
+          <select id="expFormat" class="select-input compact">
+            <option value="image/jpeg">JPEG (.jpg)</option>
+            <option value="image/png">PNG (.png)</option>
+            <option value="image/webp">WebP (.webp)</option>
+          </select>
+        </div>
+        <div id="expQualityRow" class="slider-row">
+          <div class="slider-label">
+            <label for="expQuality">Quality %</label>
+            <span id="expQualityVal">94%</span>
+          </div>
+          <input id="expQuality" class="range" type="range" min="50" max="100" step="1" value="94" />
+        </div>
+        <div class="inline-field">
+          <label for="expName">Filename</label>
+          <input id="expName" class="text-input" type="text" value="portrait-retouched" />
+        </div>
+        <div id="expStatus" class="exp-status"></div>
+      </div>
+      <div class="modal-foot">
+        <button id="btnExportCancel" class="btn">Cancel</button>
+        <button id="btnExportRun" class="btn btn-primary">Download Full-Res</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

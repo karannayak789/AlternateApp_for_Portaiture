@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SkinCraft Manual Retouch</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="uxp-root">
+    <header class="uxp-head">
+      <div class="uxp-title">SkinCraft Manual</div>
+      <span class="uxp-sub">Photoshop Plugin</span>
+    </header>
+
+    <div class="uxp-scroll">
+      <!-- Presets -->
+      <section class="sec">
+        <div class="sec-h">
+          <span>Presets</span>
+          <div>
+            <button id="uxpSavePreset" class="mini">Save As</button>
+            <button id="uxpDelPreset" class="mini">Del</button>
+          </div>
+        </div>
+        <select id="uxpPresetSelect" class="sel"></select>
+      </section>
+
+      <!-- Detail Smoothing -->
+      <section class="sec">
+        <div class="sec-h">
+          <span>Detail Smoothing</span>
+          <button id="uxpResetSmooth" class="mini">Reset</button>
+        </div>
+
+        <div class="row">
+          <div class="lbl"><span>Fine</span><span id="v_fine">0</span></div>
+          <input id="p_fine" type="range" min="-20" max="20" step="1" value="0" />
+        </div>
+        <div class="row">
+          <div class="lbl"><span>Medium</span><span id="v_medium">0</span></div>
+          <input id="p_medium" type="range" min="-20" max="20" step="1" value="0" />
+        </div>
+        <div class="row">
+          <div class="lbl"><span>Large</span><span id="v_large">0</span></div>
+          <input id="p_large" type="range" min="-20" max="20" step="1" value="0" />
+        </div>
+        <div class="row">
+          <div class="lbl"><span>Threshold</span><span id="v_threshold">10</span></div>
+          <input id="p_threshold" type="range" min="0" max="100" step="1" value="10" />
+        </div>
+        <div class="inline">
+          <label for="p_portraitSize">Scale</label>
+          <select id="p_portraitSize" class="sel-sm">
+            <option value="small">Small</option>
+            <option value="medium" selected>Medium</option>
+            <option value="large">Large</option>
+            <option value="xlarge">Extra Large</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Skin Tones Mask -->
+      <section class="sec">
+        <div class="sec-h">
+          <span>Skin Tones Mask</span>
+          <button id="p_maskToggle" class="pill">Off</button>
+        </div>
+
+        <div class="row">
+          <div class="lbl"><span>Hue (°)</span><span id="v_maskHue">22</span></div>
+          <input id="p_maskHue" type="range" min="0" max="360" step="1" value="22" />
+        </div>
+        <div class="row">
+          <div class="lbl"><span>Saturation</span><span id="v_maskSat">45</span></div>
+          <input id="p_maskSat" type="range" min="0" max="100" step="1" value="45" />
+        </div>
+        <div class="row">
+          <div class="lbl"><span>Luminance</span><span id="v_maskLum">62</span></div>
+          <input id="p_maskLum" type="range" min="0" max="100" step="1" value="62" />
+        </div>
+        <div class="row">
+          <div class="lbl"><span>Latitude</span><span id="v_maskLatitude">48</span></div>
+          <input id="p_maskLatitude" type="range" min="0" max="100" step="1" value="48" />
+        </div>
+        <div class="row">
+          <div class="lbl"><span>Fuzziness %</span><span id="v_maskFuzziness">45</span></div>
+          <input id="p_maskFuzziness" type="range" min="0" max="100" step="1" value="45" />
+        </div>
+        <div class="row">
+          <div class="lbl"><span>Feathering</span><span id="v_maskFeather">4</span></div>
+          <input id="p_maskFeather" type="range" min="0" max="40" step="1" value="4" />
+        </div>
+        <div class="row">
+          <div class="lbl"><span>Opacity %</span><span id="v_maskOpacity">100</span></div>
+          <input id="p_maskOpacity" type="range" min="0" max="100" step="1" value="100" />
+        </div>
+        <div class="inline">
+          <button id="uxpPickFG" class="mini full" title="Reads your current Photoshop Foreground color">Use PS Foreground Color</button>
+        </div>
+        <div class="inline">
+          <label for="p_maskShow">Show Mask</label>
+          <select id="p_maskShow" class="sel-sm">
+            <option value="none" selected>None</option>
+            <option value="white">White</option>
+            <option value="black">Black</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Enhancements -->
+      <section class="sec">
+        <div class="sec-h">
+          <span>Enhancements</span>
+          <div class="sec-actions">
+            <label class="chk"><input id="p_enhUseMask" type="checkbox" checked /> Mask</label>
+            <button id="p_enhToggle" class="pill active">On</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="lbl"><span>Sharpness</span><span id="v_sharpness">0</span></div>
+          <input id="p_sharpness" type="range" min="-20" max="20" step="1" value="0" />
+        </div>
+        <div class="row">
+          <div class="lbl"><span>Softness</span><span id="v_softness">0</span></div>
+          <input id="p_softness" type="range" min="0" max="20" step="1" value="0" />
+        </div>
+        <div class="row">
+          <div class="lbl"><span>Warmth</span><span id="v_warmth">0</span></div>
+          <input id="p_warmth" type="range" min="-50" max="50" step="1" value="0" />
+        </div>
+        <div class="row">
+          <div class="lbl"><span>Tint</span><span id="v_tint">0</span></div>
+          <input id="p_tint" type="range" min="-50" max="50" step="1" value="0" />
+        </div>
+        <div class="row">
+          <div class="lbl"><span>Brightness</span><span id="v_brightness">0</span></div>
+          <input id="p_brightness" type="range" min="-50" max="50" step="1" value="0" />
+        </div>
+        <div class="row">
+          <div class="lbl"><span>Contrast</span><span id="v_contrast">0</span></div>
+          <input id="p_contrast" type="range" min="-50" max="50" step="1" value="0" />
+        </div>
+      </section>
+
+      <!-- Output -->
+      <section class="sec">
+        <div class="sec-h"><span>Output Layer</span></div>
+        <select id="p_outputMode" class="sel">
+          <option value="new" selected>New Layer (Non-destructive)</option>
+          <option value="current">Replace Current Layer</option>
+        </select>
+      </section>
+    </div>
+
+    <footer class="uxp-foot">
+      <div id="uxpStatus" class="uxp-status">Ready</div>
+      <div class="uxp-btns">
+        <button id="uxpResetAll" class="btn-sec">Reset</button>
+        <button id="uxpApply" class="btn-pri">Apply to Layer</button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="engine.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
